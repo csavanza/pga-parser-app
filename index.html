@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PGA Parser App</title>
+
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <h2>PGA PARSER</h2>
+
+      <button onclick="showTab('withdraw')">Withdraw</button>
+      <button onclick="showTab('deposit')">Deposit</button>
+      <button onclick="showTab('admin')">Admin</button>
+      <button onclick="showTab('cashback')">Cashback</button>
+    </aside>
+
+    <!-- CONTENT -->
+    <main class="main">
+
+      <!-- WITHDRAW -->
+      <section id="withdraw" class="tab active">
+        <h2>PGA Withdraw</h2>
+
+        <textarea id="inputText" placeholder="Paste data..."></textarea>
+
+        <div class="row">
+          <button onclick="parseData()">Parse</button>
+          <button onclick="copyResults()">Copy</button>
+          <button onclick="clearData()">Clear</button>
+        </div>
+
+        <div id="results"></div>
+      </section>
+
+      <!-- DEPOSIT -->
+      <section id="deposit" class="tab">
+        <h2>Deposit CSV</h2>
+
+        <input type="file" onchange="handleFileSelect(event)">
+
+        <div id="pgaResults"></div>
+      </section>
+
+      <!-- ADMIN -->
+      <section id="admin" class="tab">
+        <h2>Admin Parser</h2>
+
+        <textarea id="adminInputText"></textarea>
+
+        <div class="row">
+          <button onclick="parseAdminData()">Parse</button>
+          <button onclick="copyAdminResults()">Copy</button>
+        </div>
+
+        <div id="adminResults"></div>
+      </section>
+
+      <!-- CASHBACK -->
+      <section id="cashback" class="tab">
+        <h2>Cashback CSV</h2>
+
+        <input type="file" onchange="handleCashbackFileSelect(event)">
+
+        <div id="cashbackResults"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
