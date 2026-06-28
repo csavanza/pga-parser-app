@@ -1,80 +1,535 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PGA Parser App</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AKBAR_AVANZA - DATA PARSE DEPOSIT & WITHDRAW</title>
+    <style>
+        :root {
+            --bg-dark: #09090b;
+            --sidebar-bg: #111115;
+            --container-bg: #16161e;
+            --gold-accent: #ff9900;
+            --gold-hover: #ffaa22;
+            --text-main: #e4e4e7;
+            --text-muted: #a1a1aa;
+            --btn-green: #1b4d22;
+            --btn-green-text: #4af271;
+            --btn-red: #4d1b1b;
+            --btn-red-text: #f24a4a;
+        }
 
-  <link rel="stylesheet" href="styles.css">
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&display=swap" rel="stylesheet">
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR STYLE (Persis Gaya Gambar Referensi) --- */
+        .sidebar {
+            width: 280px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid #22222a;
+            display: flex;
+            flex-direction: column;
+            padding: 25px 15px;
+            box-sizing: border-box;
+            flex-shrink: 0;
+        }
+
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 35px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #22222a;
+        }
+
+        .profile-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #1b3d36, #e06c3b);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 22px;
+            color: #fff;
+            border: 1px solid rgba(255, 153, 0, 0.3);
+            box-shadow: 0 0 10px rgba(255, 153, 0, 0.1);
+        }
+
+        .profile-info h3 {
+            margin: 0;
+            font-size: 15px;
+            color: var(--gold-accent);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .profile-info p {
+            margin: 3px 0 0 0;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .menu-group-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #555562;
+            margin: 10px 0 12px 10px;
+            font-weight: bold;
+        }
+
+        .menu-item {
+            background: none;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            text-align: left;
+            padding: 14px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            letter-spacing: 0.5px;
+        }
+
+        .menu-item:hover {
+            color: #fff;
+            background: rgba(255, 153, 0, 0.03);
+        }
+
+        .menu-item.active {
+            color: var(--gold-accent);
+            background: rgba(255, 153, 0, 0.05);
+            border: 1px solid rgba(255, 153, 0, 0.4);
+            box-shadow: inset 0 0 8px rgba(255, 153, 0, 0.05);
+        }
+
+        /* --- MAIN CONTENT LAYOUT --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 30px;
+            box-sizing: border-box;
+            overflow-y: auto;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 950px;
+            background: var(--container-bg);
+            border: 1px solid #22222a;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            display: none; /* Disembunyikan secara default */
+        }
+
+        .app-container.active {
+            display: block; /* Hanya muncul jika menu aktif */
+        }
+
+        .header-title {
+            color: var(--gold-accent);
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .sub-title {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 25px;
+        }
+
+        /* --- STYLING UNTUK ELEMEN DI DALAM PANEL --- */
+        textarea {
+            width: 100%;
+            height: 180px;
+            background: rgba(255, 255, 255, 0.95);
+            color: #111;
+            border: none;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 14px;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+
+        .placeholder-text {
+            border: 1px dashed #333340;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            color: var(--text-muted);
+            font-style: italic;
+            background: rgba(0,0,0,0.1);
+        }
+
+        /* --- TOAST GLOBAL --- */
+        .toast-global {
+            visibility: hidden;
+            min-width: 300px;
+            background-color: #2e7d32;
+            color: #fff;
+            text-align: center;
+            border-radius: 30px;
+            padding: 14px 28px;
+            position: fixed;
+            z-index: 9999;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%) translateY(10px);
+            font-size: 13px;
+            font-weight: bold;
+            box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.5);
+            transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+            opacity: 0;
+        }
+
+        .toast-global.show {
+            visibility: visible;
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
 </head>
-
 <body>
-  <div class="app">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-      <h2>PGA PARSER</h2>
-
-      <button onclick="showTab('withdraw')">Withdraw</button>
-      <button onclick="showTab('deposit')">Deposit</button>
-      <button onclick="showTab('admin')">Admin</button>
-      <button onclick="showTab('cashback')">Cashback</button>
-    </aside>
-
-    <!-- CONTENT -->
-    <main class="main">
-
-      <!-- WITHDRAW -->
-      <section id="withdraw" class="tab active">
-        <h2>PGA Withdraw</h2>
-
-        <textarea id="inputText" placeholder="Paste data..."></textarea>
-
-        <div class="row">
-          <button onclick="parseData()">Parse</button>
-          <button onclick="copyResults()">Copy</button>
-          <button onclick="clearData()">Clear</button>
+    <!-- SIDEBAR NAVIGASI -->
+    <div class="sidebar">
+        <div class="profile-section">
+            <div class="profile-avatar">A</div>
+            <div class="profile-info">
+                <h3>Akbar_Avanza</h3>
+                <p>DATA PARSE ADMIN & MOTION</p>
+            </div>
         </div>
 
-        <div id="results"></div>
-      </section>
+        <div class="menu-group-title">Operator Ganteng</div>
+        <!-- Tombol menu otomatis memicu fungsi pindah halaman -->
+        <button class="menu-item active" onclick="switchMenu('deposit', this)">PGA DEPOSIT</button>
+        <button class="menu-item" onclick="switchMenu('withdraw', this)">ADMIN WITHDRAW</button>
+    </div>
 
-      <!-- DEPOSIT -->
-      <section id="deposit" class="tab">
-        <h2>Deposit CSV</h2>
+    <!-- KONTEN UTAMA (PANEL HALAMAN) -->
+    <div class="main-content">
 
-        <input type="file" onchange="handleFileSelect(event)">
+<!-- ========================================== -->
+<!-- HALAMAN 1: PGA DEPOSIT -->
+<!-- ========================================== -->
+<div id="panel-deposit" class="app-container active">
+    <div class="header-title">PGA DEPOSIT</div>
+    <div class="sub-title">© AKBAR_RENALDI — Gold & Black Hunter Clan</div>
+    
+    <!-- HAPUS KOTAK PLACEHOLDER LALU GANTI MENJADI SEPERTI DI BAWAH INI -->
+    <div class="upload-area">
+        <div class="upload-text">Klik Di Sini Untuk Ambil Data Di Folder (.CSV)</div>
+        <input type="file" id="csvFileInput" accept=".csv">
+    </div>
 
-        <div id="pgaResults"></div>
-      </section>
+    <div class="file-status" id="fileStatus"></div>
 
-      <!-- ADMIN -->
-      <section id="admin" class="tab">
-        <h2>Admin Parser</h2>
+    <div class="button-group">
+        <button class="btn btn-dep-copy" onclick="copyIdAndNominal()">COPY ID</button>
+        <button class="btn btn-dep-copy" onclick="copyRefNumber()">COPY REF NUMBER</button>
+        <button class="btn btn-dep-delete" onclick="clearDepositData()">HAPUS ALL</button>
+    </div>
 
-        <textarea id="adminInputText"></textarea>
-
-        <div class="row">
-          <button onclick="parseAdminData()">Parse</button>
-          <button onclick="copyAdminResults()">Copy</button>
+    <div class="result-section">
+        <h2>Hasil Parse Dokumen CSV</h2>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>User ID ↕</th>
+                        <th>Nominal ↕</th>
+                        <th>Ref Number ↕</th>
+                    </tr>
+                </thead>
+                <tbody id="depositTableBody">
+                    <!-- Data otomatis masuk di sini -->
+                </tbody>
+            </table>
         </div>
+    </div>
+</div>
 
-        <div id="adminResults"></div>
-      </section>
+<!-- ========================================== -->
+<!-- HALAMAN 2: ADMIN WITHDRAW -->
+<!-- ========================================== -->
+<div id="panel-withdraw" class="app-container">
+    <div class="header-title">ADMIN WITHDRAW</div>
+    <div class="sub-title">© AKBAR_RENALDI — Gold & Black Hunter Clan</div>
+    
+    <!-- HAPUS KOTAK PLACEHOLDER LALU GANTI MENJADI SEPERTI DI BAWAH INI -->
+    <textarea id="rawInput" placeholder="Tempel teks transaksi di sini..."></textarea>
+    
+    <div class="button-group">
+        <button class="btn btn-parse" onclick="parseWithdrawData()">PARSE ADMIN DATA</button>
+        <button class="btn btn-copy" onclick="copyWithdrawData()">COPY UNTUK GOOGLE SHEETS</button>
+        <button class="btn btn-clear" onclick="clearWithdrawAll()">CLEAR ALL</button>
+    </div>
 
-      <!-- CASHBACK -->
-      <section id="cashback" class="tab">
-        <h2>Cashback CSV</h2>
+    <div class="result-section">
+        <h2>Pratinjau Struktur Kolom Google Sheets Anda</h2>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kolom A (BANK)</th>
+                        <th>Kolom B (USERNAME)</th>
+                        <th>Kolom C (COIN)</th>
+                        <th>Kolom D (WD)</th>
+                        <th>Kolom E (KREDIT)</th>
+                        <th>Kolom F (DEBET)</th>
+                        <th>Kolom G (SALDO)</th>
+                        <th>Kolom H (KETERANGAN)</th>
+                    </tr>
+                </thead>
+                <tbody id="withdrawTableBody">
+                    <!-- Data otomatis masuk di sini -->
+                </tbody>
+            </table>
+        </div>
+        <div class="stats">
+            <strong>Parsing Statistics Overview</strong><br>
+            Total Transactions: <span id="totalTx">0</span><br>
+            Total Amount: Rp <span id="totalAmount">0</span>
+        </div>
+    </div>
+</div>
 
-        <input type="file" onchange="handleCashbackFileSelect(event)">
 
-        <div id="cashbackResults"></div>
-      </section>
+    </div>
 
-    </main>
-  </div>
+    <!-- ELEMEN NOTIFIKASI TOAST MELAYANG -->
+    <div id="globalToast" class="toast-global">Data Berhasil Disalin!</div>
 
-  <script src="script.js"></script>
+    <!-- ========================================== -->
+    <!-- LOGIKA JAVASCRIPT SISTEM -->
+    <!-- ========================================== -->
+    <script>
+        // 1. SISTEM UTAMA NAVIGASI MENU (SUDAH AKTIF)
+        function switchMenu(menuId, element) {
+            // Sembunyikan semua panel kontainer halaman terlebih dahulu
+            document.querySelectorAll('.app-container').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            // Tampilkan panel kontainer halaman yang dipilih
+            document.getElementById('panel-' + menuId).classList.add('active');
+
+            // Reset status tombol menu aktif lama
+            document.querySelectorAll('.menu-item').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            // Aktifkan gaya visual tombol menu baru yang diklik
+            element.classList.add('active');
+        }
+
+        // 2. SISTEM NOTIFIKASI MELAYANG GLOBAL (BISA LANGSUNG DIPANGGIL DI RUMUS ANDA)
+        function showToast(message) {
+            const toast = document.getElementById('globalToast');
+            toast.innerText = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+// ===================================================
+// TEMPAT MENEMPELKAN LOGIKA JAVASCRIPT RUMUS ANDA:
+// ===================================================
+
+// PASTE SELURUH KODE DI BAWAH INI TEPAT DI AREA INI:
+
+// --- LOGIKA PROGRAM: PGA DEPOSIT ---
+const fileInput = document.getElementById('csvFileInput');
+const fileStatus = document.getElementById('fileStatus');
+const depositTableBody = document.getElementById('depositTableBody');
+let depositParsedData = [];
+
+fileInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    fileStatus.textContent = `Selected: ${file.name}`;
+    fileStatus.style.display = 'block';
+
+    const reader = new FileReader();
+    reader.onload = function(event) {
+        const text = event.target.result;
+        processDepositCSV(text);
+    };
+    reader.readAsText(file);
+});
+
+function processDepositCSV(csvText) {
+    depositTableBody.innerHTML = '';
+    depositParsedData = [];
+    const lines = csvText.split(/\r?\n/);
+    lines.forEach((line, index) => {
+        if (line.trim() === '') return;
+        const columns = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || line.split(/[;,]/);
+        if (index === 0 && (line.toLowerCase().includes('invoice') || line.toLowerCase().includes('id'))) {
+            return;
+        }
+        if (columns.length >= 8) {
+            const userId = columns[0].replace(/"/g, '').trim();
+            const refNumber = columns[1].replace(/"/g, '').trim();
+            let nominal = columns[7].replace(/"/g, '').trim();
+            if (userId !== "") {
+                depositParsedData.push({id: userId, formattedNominal: nominal, ref: refNumber});
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${userId}</td><td>${nominal}</td><td>${refNumber}</td>`;
+                depositTableBody.appendChild(tr);
+            }
+        }
+    });
+}
+
+function copyIdAndNominal() {
+    if (depositParsedData.length === 0) {
+        alert('Tidak ada data deposit untuk disalin. Sila unggah berkas CSV terlebih dahulu.');
+        return;
+    }
+    const textToCopy = depositParsedData.map(item => `${item.id}\t${item.formattedNominal}`).join('\n');
+    navigator.clipboard.writeText(textToCopy).then(() => {
+        showToast('✅ ID & Nominal Berhasil Dicopy!');
+    }).catch(err => console.error('Gagal menyalin:', err));
+}
+
+function copyRefNumber() {
+    if (depositParsedData.length === 0) {
+        alert('Tidak ada data deposit untuk disalin. Sila unggah berkas CSV terlebih dahulu.');
+        return;
+    }
+    const textToCopy = depositParsedData.map(item => item.ref).join('\n');
+    navigator.clipboard.writeText(textToCopy).then(() => {
+        showToast('✅ Ref Number Berhasil Dicopy!');
+    }).catch(err => console.error('Gagal menyalin:', err));
+}
+
+function clearDepositData() {
+    fileInput.value = '';
+    depositTableBody.innerHTML = '';
+    depositParsedData = [];
+    fileStatus.style.display = 'none';
+}
+
+
+// --- LOGIKA PROGRAM: ADMIN WITHDRAW ---
+let withdrawParsedData = [];
+
+function parseWithdrawData() {
+    const input = document.getElementById('rawInput').value;
+    const tableBody = document.getElementById('withdrawTableBody');
+    tableBody.innerHTML = '';
+    withdrawParsedData = [];
+    if (!input.trim()) {
+        updateWithdrawStats(0, 0);
+        return;
+    }
+    const lines = input.split('\n').map(line => line.trim()).filter(line => line.length > 0);
+    let totalCount = 0;
+    let totalSum = 0;
+    for (let i = 0; i < lines.length; i++) {
+        const parts = lines[i].split(/\s+/);
+        if (parts.length >= 2 && !isNaN(parts[0])) {
+            let username = parts.slice(1).join(' ').toUpperCase();
+            let amount = '0';
+            let bank = '';
+            let name = '';
+            if (i + 1 < lines.length) {
+                const secondLineParts = lines[i+1].split(/\s+/);
+                for (let j = 2; j < secondLineParts.length; j++) {
+                    if (secondLineParts[j].includes(',') || (!isNaN(secondLineParts[j]) && secondLineParts[j].length > 3)) {
+                        amount = secondLineParts[j];
+                        break;
+                    }
+                }
+            }
+            let searchIndex = i + 2;
+            while (searchIndex < lines.length && searchIndex < i + 5) {
+                if (lines[searchIndex].includes(',')) {
+                    const bankParts = lines[searchIndex].split(',').map(p => p.trim());
+                    if (bankParts.length >= 3) {
+                        bank = bankParts[0].toUpperCase();
+                        name = bankParts[2].toUpperCase();
+                    }
+                    break;
+                }
+                searchIndex++;
+            }
+            if (bank && username && amount && name) {
+                withdrawParsedData.push({ bank, username, amount, name });
+                const numericAmount = parseInt(amount.replace(/,/g, ''), 10) || 0;
+                totalSum += numericAmount;
+                totalCount++;
+                const row = `<tr>
+                    <td><b>${bank}</b></td>
+                    <td>${username}</td>
+                    <td class="empty-cell">[Kosong]</td>
+                    <td style="background-color: rgba(255,235,59,0.15); font-weight:bold; color: #111;">${amount}</td>
+                    <td class="empty-cell">[Kosong]</td>
+                    <td class="empty-cell">[Kosong]</td>
+                    <td class="empty-cell">[Rumus]</td>
+                    <td>${name}</td>
+                </tr>`;
+                tableBody.innerHTML += row;
+            }
+        }
+    }
+    updateWithdrawStats(totalCount, totalSum);
+}
+
+function updateWithdrawStats(count, sum) {
+    document.getElementById('totalTx').innerText = count;
+    document.getElementById('totalAmount').innerText = sum.toLocaleString('id-ID');
+}
+
+function copyWithdrawData() {
+    if (withdrawParsedData.length === 0) {
+        alert('Tidak ada data yang bisa dicopy. Silakan masukkan data teks lalu klik PARSE ADMIN DATA terlebih dahulu.');
+        return;
+    }
+    let textToCopy = "";
+    withdrawParsedData.forEach(item => {
+        textToCopy += `${item.bank}\t${item.username}\t\t${item.amount}\t\t\t\t${item.name}\n`;
+    });
+    navigator.clipboard.writeText(textToCopy).then(() => {
+        showToast('📋 Data Berhasil Disalin! Silakan paste (Ctrl+V) ke Google Sheets.');
+    }).catch(err => {
+        alert('Gagal menyalin data otomatis: ', err);
+    });
+}
+
+// Fungsi tombol reset halaman withdraw
+function clearWithdrawAll() {
+    document.getElementById('rawInput').value = '';
+    document.getElementById('withdrawTableBody').innerHTML = '';
+    updateWithdrawStats(0, 0);
+    withdrawParsedData = [];
+}
+
+
+    </script>
 </body>
 </html>
